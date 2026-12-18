@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서치콘솔 키워드 확장표</title>
+<meta name="claude:search" content="구글 서치콘솔 엑셀을 올리면 국가별 노출 현황(국가군 묶음·전체 국가), 지역별 10위권 진입 후보 키워드, 경쟁사 제목 형식을 반영한 아티클 작성 문구(제목·소제목·FAQ) 후보를 정리하는 SEO 키워드 확장 도구입니다. 지역은 드롭다운에서 여러 개 고르고, 구글 트렌드 비교 링크를 제공합니다. 파일은 브라우저 안에서만 읽습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{ /* 레이아웃: 위에서 아래로 파일 올리기 → 지역 고르기 → 결과(탭 3개). 표 중심의 업무용 도구 */
+  --bg:#f2f5f8; --surface:#ffffff; --ink:#15202b; --muted:#566574; --line:#d6dde4; --chip:#e8eef4;
+  --accent:#23588c; --accent-ink:#ffffff; --good:#1a7647; --warn:#955708; --bad:#a43a30;
+  --f-body:'Noto Sans KR',system-ui,-apple-system,'Segoe UI',sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --surface:#18212a; --ink:#e5ebf0; --muted:#9aa8b5; --line:#2b3945; --chip:#223140;
+  --accent:#7bb2e6; --accent-ink:#0c1822; --good:#5ec58b; --warn:#e2a95b; --bad:#f08b81; color-scheme:dark;}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--f-body);-webkit-text-size-adjust:100%}
+h1,h2,h3{text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:20px}
+.head h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.head p{margin:6px 0 0;color:var(--muted);max-width:72ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h2{font-size:16px;font-weight:700;margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.step{font:500 12px var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink);font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.hid{position:absolute;opacity:0;width:1px;height:1px}
+.drop{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;border:1.5px dashed var(--line);border-radius:10px;padding:24px 16px;cursor:pointer;background:var(--bg)}
+.drop.over,.drop:hover{border-color:var(--accent)}
+#status{margin-top:10px;font-size:13px}
+#status.err{color:var(--bad)}
+details.help{margin-top:12px;font-size:13px;color:var(--muted)}
+details.help summary{cursor:pointer;color:var(--ink);font-weight:500}
+details.help ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:13px;font-weight:500}
+.field textarea,.field input[type=number],.field input[type=text],.field select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);width:100%}
+.field textarea{min-height:70px;resize:vertical;font-size:13px}
+.field .hint{font-size:12px;color:var(--muted)}
+.set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px}
+.banner{background:var(--chip);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+/* 지역 드롭다운 */
+.fmtbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:2px 0 10px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.fmtlist{display:inline-flex;flex-wrap:wrap;gap:4px 12px}
+.fmtlist label{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;cursor:pointer}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.geo-sel{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.rgnone{margin:6px 0;font-size:13px}
+.regbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}
+.ms{position:relative}
+.ms-pop{position:absolute;z-index:20;top:calc(100% + 6px);left:0;width:min(520px,92vw);max-height:62vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px}
+.ms-pop[hidden]{display:none}
+.ms-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.ms-top input[type=search]{flex:1 1 160px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg)}
+.ms-top .btn{padding:4px 10px;font-size:13px}
+.ms details{border-top:1px solid var(--line);padding:6px 0}
+.ms summary{cursor:pointer;display:flex;gap:8px;align-items:center;font-weight:500}
+.ms summary label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.ms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px;padding:6px 0 4px 22px}
+.ms-grid label{display:flex;gap:6px;align-items:center;font-size:13.5px;cursor:pointer}
+.selchips{display:flex;flex-wrap:wrap;gap:4px;font-size:12.5px}
+/* 탭·표 */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:none;padding:9px 14px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-weight:500;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.panel{padding-top:14px}
+.panel[hidden]{display:none}
+.lead{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tools input[type=search],.tools select,.tools input[type=number]{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--bg)}
+.tools input[type=number]{width:84px}
+.tools label.ck{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:7px 13px;cursor:pointer;font-weight:500;font-size:14px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:500;font-size:12.5px;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.grp td{background:var(--bg);font-weight:500}
+tr.mem td:first-child{padding-left:38px}
+tr.tot td{font-weight:700;background:var(--bg)}
+.tgph{display:inline-block;width:30px}
+.tg{width:24px;height:24px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer;font:500 15px/1 var(--f-mono);margin-right:6px}
+.tg:hover{border-color:var(--accent)}
+.bar{height:8px;border-radius:4px;background:var(--chip);min-width:90px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent)}
+.pos.good{color:var(--good);font-weight:700}
+.pos.warn{color:var(--warn);font-weight:700}
+.kw{font-weight:500;word-break:break-word}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:500;border:1px solid var(--line);white-space:nowrap}
+.pill.top{border-color:var(--good);color:var(--good)}
+.pill.edge{border-color:var(--accent);color:var(--accent)}
+.pill.near{border-color:var(--warn);color:var(--warn)}
+.tag{display:inline-block;background:var(--chip);border-radius:4px;padding:0 6px;font-size:11.5px;margin-left:4px;color:var(--muted)}
+.rg{margin-bottom:18px}
+.rg h3{font-size:15px;font-weight:700;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.rg h3 a{font-size:13px;font-weight:500}
+.empty{border:1px dashed var(--line);border-radius:8px;padding:12px 14px;color:var(--muted);font-size:13.5px;margin:0}
+.note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.doc{font-size:12.5px;line-height:1.5;min-width:300px}
+.doc div{margin-bottom:4px}
+.doc b{font-weight:500;color:var(--muted);margin-right:4px}
+.src{font-size:12px;color:var(--muted)}
+.trendout{font-size:13px;margin:8px 0}
+#fallback{width:100%;min-height:120px;margin-top:10px;font:12px var(--f-mono);border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)}
+#fallback[hidden]{display:none}
+.how{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.how summary{cursor:pointer;font-weight:500}
+.how ul,.how ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.lim{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <h1>서치콘솔 키워드 확장표</h1>
+    <p>서치콘솔 엑셀을 올리면 세 가지를 정리합니다. ① 국가별 노출 현황 ② 지역별로 10위권에 들어갈 만한 확장 키워드 ③ 경쟁사 제목 형식을 반영한 아티클 작성 문구 후보. 파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않습니다.</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-up">
+    <h2 id="h-up"><span class="step">1</span>파일 올리기</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" class="hid" accept=".xlsx,.xls,.csv" multiple>
+      <strong>서치콘솔 엑셀(.xlsx)을 끌어다 놓거나 눌러서 선택</strong>
+      <span class="muted small">엑셀 한 개에 검색어·국가 시트가 같이 들어 있으면 가장 편합니다. 따로 내려받은 파일은 하나씩 이어서 올려도 됩니다.</span>
+    </label>
+    <div class="row">
+      <button class="btn" id="btn-sample" type="button">샘플로 다시 보기</button>
+      <div class="field" style="min-width:230px"><label for="preset" class="small muted">사이트 기본값</label><select id="preset"></select></div>
+    </div>
+    <div id="status" class="muted" role="status"></div>
+    <details class="help">
+      <summary>서치콘솔에서 파일 내려받는 방법</summary>
+      <ol>
+        <li>서치콘솔 왼쪽 메뉴에서 <b>실적</b> → <b>검색결과</b>를 엽니다. 검색 유형은 <b>웹</b>입니다.</li>
+        <li>기간은 가능한 길게(최근 16개월) 잡습니다.</li>
+        <li>오른쪽 위 <b>내보내기</b> → <b>Excel 다운로드</b>. 이 파일 하나에 <b>검색어</b>와 <b>국가</b> 시트가 함께 들어 있습니다.</li>
+        <li>받은 파일을 위 상자에 올립니다.</li>
+      </ol>
+    </details>
+    <details class="help">
+      <summary>단어 목록 고치기 (자사 이름·매체·대상·형식어)</summary>
+      <div class="set-grid">
+        <div class="field"><label for="s-brand">자사 이름</label><textarea id="s-brand"></textarea><span class="hint">이 단어가 들어간 검색어는 확장 대상에서 뺍니다.</span></div>
+        <div class="field"><label for="s-media">매체 단어</label><textarea id="s-media"></textarea><span class="hint">검색어에서 매체를 알아볼 때 씁니다. 쉼표로 구분, 영어는 소문자.</span></div>
+        <div class="field"><label for="s-aud">대상·목적</label><textarea id="s-aud"></textarea><span class="hint">제목 끝에 붙는 'for ○○' 문구입니다.</span></div>
+        <div class="field"><label for="s-fmt">형식어</label><textarea id="s-fmt"></textarea><span class="hint">영어: cost, how to, best, top 3, guide, trends, case / 한국어: 사례, 비용, 후기, 추천, 총정리, A to Z, 가이드, 트렌드</span></div>
+      </div>
+      <div class="row"><button class="btn" id="btn-reset" type="button">이 기본값으로 되돌리기</button></div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-geo">
+    <h2 id="h-geo"><span class="step">2</span>국가별 노출 현황</h2>
+    <div id="banner" class="banner" hidden></div>
+    <p class="lead">노출이 많은 순서입니다. 체크박스를 누르면 바로 아래 3단계의 지역 선택에 반영됩니다. (묶음 체크는 그 묶음 안에서 노출이 있는 나라를 모두 고릅니다.)</p>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="보기 방식">
+        <button type="button" id="v-group" aria-pressed="true">묶어서 보기</button>
+        <button type="button" id="v-flat" aria-pressed="false">국가별 전체 보기</button>
+      </div>
+      <button class="btn" id="geo-toggle" type="button">모두 펼치기</button>
+      <input type="search" id="geo-q" placeholder="나라 찾기" aria-label="나라 찾기" hidden>
+      <button class="btn primary" id="geo-copy" type="button">구글 시트용 복사</button>
+      <button class="btn" id="geo-csv" type="button" hidden>CSV 받기</button>
+    </div>
+    <div id="geo-body"></div>
+    <p class="note">국가는 검색한 사람의 위치 기준입니다. 평균 순위는 노출 수로 가중한 값입니다. 클릭은 대부분 10위 안에서만 발생하므로, 평균 순위가 10위 안인지가 효과를 가르는 기준입니다. '묶어서 보기'에서 + 버튼을 누르면 그 묶음의 나라들이 펼쳐집니다.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-res">
+    <h2 id="h-res"><span class="step">3</span>지역별 확장 키워드와 작성 문구</h2>
+
+    <div class="regbar">
+      <div class="ms" id="ms">
+        <button class="btn" id="ms-btn" type="button" aria-haspopup="true" aria-expanded="false">지역 선택 ▾</button>
+        <div class="ms-pop" id="ms-pop" hidden>
+          <div class="ms-top">
+            <input type="search" id="ms-q" placeholder="나라 이름 찾기" aria-label="나라 이름 찾기">
+            <button class="btn" type="button" data-set="t6">타겟 6국</button>
+            <button class="btn" type="button" data-set="kr">한국</button>
+            <button class="btn" type="button" data-set="apac">아시아·태평양</button>
+            <button class="btn" type="button" data-set="none">모두 해제</button>
+          </div>
+          <div id="ms-list"></div>
+        </div>
+      </div>
+      <div class="selchips" id="selchips"></div>
+    </div>
+    <p class="lead" id="reg-lead">지역은 위 국가별 노출 표의 체크박스나 이 드롭다운(나라별 노출 수가 같이 보입니다)에서 여러 개 고를 수 있습니다. 고른 지역이 아래 두 탭에 적용됩니다.</p>
+
+    <div class="tabs" role="tablist" aria-label="결과 보기">
+      <button class="tab" role="tab" id="t-kw" aria-controls="p-kw" aria-selected="true">② 확장 키워드</button>
+      <button class="tab" role="tab" id="t-draft" aria-controls="p-draft" aria-selected="false">③ 작성 문구 후보</button>
+    </div>
+
+    <div class="panel" id="p-kw" role="tabpanel" aria-labelledby="t-kw">
+      <p class="lead">고른 지역 이름(나라·도시)이 들어간 검색어 중, 지금 10위 밖이지만 가까워서 보강하면 10위 안에 들어갈 만한 것을 골랐습니다. 노출이 많고 10위에 가까울수록 위에 놓습니다. 지역은 국가 노출이 많은 순서로 나옵니다.</p>
+      <div class="tools">
+        <div class="field" style="flex-direction:row;align-items:center;gap:6px"><label for="k-rank" class="small">순위 범위</label>
+          <select id="k-rank" style="width:auto"><option value="15">15위까지</option><option value="20" selected>20위까지</option><option value="30">30위까지</option></select></div>
+        <div class="field" style="flex-direction:row;align-items:center;gap:6px"><label for="k-min" class="small">최소 노출</label><input type="number" id="k-min" min="0" step="1" value="5" style="width:84px"></div>
+        <label class="ck"><input type="checkbox" id="k-top">10위 안 검색어도 보기</label>
+        <button class="btn primary" id="kw-copy" type="button">구글 시트용 복사</button>
+        <button class="btn" id="kw-csv" type="button" hidden>CSV 받기</button>
+      </div>
+      <div id="kw-body"></div>
+      <p class="note">서치콘솔 파일은 '어느 나라에서 어떤 검색어로 노출됐는지'를 함께 주지 않습니다. 그래서 검색어에 나라·도시 이름이 들어 있는 것만 그 지역으로 묶습니다. 지역 이름이 없는 검색어(예: 'ooh agency')는 여기에 나오지 않습니다. 노출수는 구글이 사이트를 보여 준 횟수이며 검색량이 아닙니다. 트렌드 링크는 구글 트렌드 비교 화면을 엽니다.</p>
+    </div>
+
+    <div class="panel" id="p-draft" role="tabpanel" aria-labelledby="t-draft" hidden>
+      <p class="lead">② 후보 키워드에, 아래에서 체크한 경쟁사(오브라운·마스컴) 제목 형식을 하나씩 입혀 아티클 문구 후보를 만듭니다. 체크한 형식마다 제목 A·B, 소제목, FAQ가 따로 나옵니다.</p>
+      <div class="fmtbar" role="group" aria-label="형식 고르기">
+        <span class="small"><b>형식</b></span>
+        <span id="fmt-list" class="fmtlist"></span>
+        <button class="btn sm" id="fmt-allon" type="button">전체 선택</button>
+        <button class="btn sm" id="fmt-alloff" type="button">전체 해제</button>
+      </div>
+      <div class="tools">
+        <div class="field" style="flex-direction:row;align-items:center;gap:6px"><label for="d-lang" class="small">문구 언어</label>
+          <select id="d-lang" style="width:auto"><option value="en">영어</option><option value="ko">한국어</option></select></div>
+        <div class="field" style="flex-direction:row;align-items:center;gap:6px"><label for="d-year" class="small">연도</label><input type="number" id="d-year" min="2020" max="2100" step="1"></div>
+        <div class="field" style="flex-direction:row;align-items:center;gap:6px"><label for="d-n" class="small">지역당 키워드</label>
+          <select id="d-n" style="width:auto"><option>3</option><option selected>5</option><option>10</option></select></div>
+        <label class="ck"><input type="checkbox" id="d-new" checked>새 조합도 보기</label>
+        <button class="btn primary" id="dr-copy" type="button">구글 시트용 복사</button>
+        <button class="btn" id="dr-csv" type="button" hidden>CSV 받기</button>
+        <label class="btn" for="file-trends">트렌드 파일 올리기 (선택)</label><input type="file" id="file-trends" class="hid" accept=".csv,.txt">
+      </div>
+      <div id="trendout" class="trendout"></div>
+      <div id="dr-body"></div>
+      <p class="note">영어 문장은 자동 조립이라 어색할 수 있으니 자동완성으로 실제 표현인지 확인한 뒤 고쳐 쓰세요. FAQ 답변 틀의 [N]은 수치·출처를 직접 채우는 자리이며 숫자를 만들어 넣지 않습니다. 제목에는 가격·최상급·시리즈 번호를 넣지 않습니다(경쟁사 분석 결과: 질문형 제목은 거의 없고, 연도·지역·매체어·대상어가 반복됨). 이 형식은 경쟁사가 쓰는 방식을 따른 것이지 노출 성과가 검증된 공식은 아닙니다.</p>
+    </div>
+    <textarea id="fallback" hidden readonly aria-label="복사할 내용"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="h-lim">
+    <h2 id="h-lim">알아 둘 점</h2>
+    <ul class="lim">
+      <li>서치콘솔은 이미 노출된 검색어만 보여 줍니다. 아직 노출되지 않은 키워드의 수요는 구글 트렌드 비교 링크로 확인합니다.</li>
+      <li>국가별 검색어는 검색어 안의 나라·도시 이름으로 분류한 것이라, 분류에서 빠지는 검색어가 있을 수 있습니다. 특정 나라의 검색어를 정확히 보려면 서치콘솔 실적 화면에서 그 나라 필터를 걸고 검색어 표를 직접 확인하세요.</li>
+      <li>서치콘솔은 개인정보 보호로 일부 검색어를 표에서 빼므로, 검색어 표의 노출 합계는 국가 표 합계보다 작습니다.</li>
+      <li>순위 상승은 보장되지 않습니다. 반영 후 4주 단위로 같은 방법으로 다시 확인하세요.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/*CORE-START*/
+const PRESETS = {
+  bt: {
+    label: '블루밍테라 (해외 OOH)', lang: 'en', sel: 'US,CA,GB,DE,FR,SG,KR',
+    brand: 'bloomingterra, blooming terra, 블루밍테라',
+    media: 'out of home, digital out of home, ooh, dooh, digital billboard, billboard, billboards, wallscape, subway, bus shelter, transit, outdoor advertising, 옥외광고, 옥외, 빌보드, 지하철, 버스쉘터, 전광판',
+    audience: 'k-beauty brands, korean brands, foreign brands, global brands, luxury brands',
+    formats: 'cost, how to, best, top 3, guide, trends, case', minImp: 5
+  },
+  ask: {
+    label: '에스킴 (국내 옥외광고)', lang: 'ko', sel: 'KR',
+    brand: 'askim, 에스킴, 에스킴컴퍼니',
+    media: '옥외광고, 옥외, 빌보드, 전광판, 지하철, 버스쉘터, 버스광고, 디지털 사이니지, 팝업스토어, 팝업, 래핑, ooh, dooh',
+    audience: '브랜드, 광고주, 캠페인, 팝업',
+    formats: '사례, 비용, 후기, 추천, 총정리, A to Z, 가이드, 트렌드', minImp: 5
+  }
+};
+
+const norm = s => String(s == null ? '' : s).normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const list = s => String(s || '').split(/[,\n]/).map(norm).filter(Boolean);
+const titleCase = s => s.replace(/\b[a-z]/g, c => c.toUpperCase());
+const uniq = a => [...new Set(a)];
+const isAscii = t => /^[\x00-\x7f]+$/.test(t);
+
+function hasTerm(q, t) {
+  if (!t) return false;
+  if (isAscii(t)) return new RegExp('(^|[^a-z0-9])' + reEsc(t) + '($|[^a-z0-9])').test(q);
+  return q.includes(t);
+}
+const textHas = (text, term) => hasTerm(norm(text), norm(term));
+function detectLang(q) {
+  if (/[぀-ヿ]/.test(q)) return 'ja';
+  if (/[가-힯]/.test(q)) return 'ko';
+  if (/[一-鿿]/.test(q)) return 'zh';
+  return 'en';
+}
+function toNum(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return v;
+  let s = String(v).trim().replace(/%$/, '');
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, ''); else s = s.replace(',', '.');
+  const n = parseFloat(s);
+  return isNaN(n) ? null : n;
+}
+
+/* ---------- 서치콘솔 파일 읽기: 검색어·페이지·국가 시트를 찾는다 ---------- */
+function mapHeader(h) {
+  const s = String(h == null ? '' : h).toLowerCase();
+  if (!s) return null;
+  if (/ctr|클릭률/.test(s)) return 'ctr';
+  if (/click|클릭/.test(s)) return 'clicks';
+  if (/impression|노출/.test(s)) return 'imp';
+  if (/position|순위|위치/.test(s)) return 'pos';
+  if (/country|국가|나라/.test(s)) return 'country';
+  if (/quer|쿼리|검색어/.test(s)) return 'query';
+  if (/page|페이지|url/.test(s)) return 'page';
+  return null;
+}
+function dedupe(arr, key) {
+  const m = new Map();
+  for (const r of arr) { const k = norm(r[key]); const o = m.get(k); if (!o || r.imp > o.imp) m.set(k, r); }
+  return [...m.values()];
+}
+/* sheets: [{name, rows:[[cell,...],...]}] → {queries, pages, countries} */
+function extractFromSheets(sheets) {
+  const queries = [], pages = [], countries = [];
+  for (const sh of sheets) {
+    const rows = sh.rows || [];
+    let hi = -1, cols = null;
+    for (let i = 0; i < Math.min(rows.length, 10); i++) {
+      const m = {};
+      (rows[i] || []).forEach((c, j) => { const k = mapHeader(c); if (k && !(k in m)) m[k] = j; });
+      if (('query' in m || 'page' in m || 'country' in m) && 'imp' in m) { hi = i; cols = m; break; }
+    }
+    if (hi < 0) continue;
+    const kind = 'query' in cols ? 'query' : 'page' in cols ? 'page' : 'country';
+    const out = kind === 'query' ? queries : kind === 'page' ? pages : countries;
+    const nameKey = kind === 'country' ? 'name' : kind;
+    for (let i = hi + 1; i < rows.length; i++) {
+      const r = rows[i] || [];
+      const key = r[cols[kind]];
+      const imp = toNum(r[cols.imp]);
+      if (key == null || String(key).trim() === '' || imp == null) continue;
+      out.push({ [nameKey]: String(key).trim(), clicks: cols.clicks != null ? toNum(r[cols.clicks]) : null, imp, pos: cols.pos != null ? toNum(r[cols.pos]) : null });
+    }
+  }
+  return { queries: dedupe(queries, 'query'), pages: dedupe(pages, 'page'), countries: dedupe(countries, 'name') };
+}
+
+/* ---------- 국가·지역 사전 ---------- */
+const CC_LIST = ('AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW').split(' ');
+
+const GROUP_DEFS = [
+  { id: 't6', label: '광고 타겟 6개국', codes: ['US', 'CA', 'GB', 'DE', 'FR', 'SG'] },
+  { id: 'kr', label: '한국', codes: ['KR'] },
+  { id: 'jp', label: '일본', codes: ['JP'] },
+  { id: 'apac', label: '기타 아시아·태평양', codes: 'CN HK MO TW MN TH VN ID MY PH KH LA MM BN TL IN PK BD LK NP BT MV AF KZ UZ KG TJ TM AU NZ FJ PG PF NC GU WS TO VU SB KI FM MH PW NR TV CK NU TK AS MP WF CC CX NF PN IO KP'.split(' ') },
+  { id: 'eu', label: '기타 유럽', codes: 'AD AL AM AT AX AZ BA BE BG BY CH CY CZ DK EE ES FI FO GE GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SJ SK SM UA VA XK'.split(' ') },
+  { id: 'mea', label: '중동·아프리카', codes: 'AE SA QA KW BH OM IL JO LB SY IQ IR YE PS TR DZ AO BJ BW BF BI CM CV CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW EH RE YT SH'.split(' ') },
+  { id: 'latam', label: '중남미', codes: 'MX GT BZ HN SV NI CR PA CU DO HT JM TT BB BS AG AI AW BL BQ CW DM GD GP KN KY LC MF MQ MS PR SX TC VC VG VI AR BO BR CL CO EC GY PY PE SR UY VE GF FK'.split(' ') },
+  { id: 'etc', label: '기타·분류 못한 국가', codes: [] }
+];
+const GROUP_OF = {};
+GROUP_DEFS.forEach(g => g.codes.forEach(c => { GROUP_OF[c] = g.id; }));
+const groupOf = code => (code && GROUP_OF[code]) || 'etc';
+
+const EN_FIX = { HK: 'hong kong', MO: 'macau', TR: 'turkey', MM: 'myanmar', CZ: 'czech republic', KR: 'south korea', CI: 'ivory coast', TW: 'taiwan', PS: 'palestine', CD: 'dr congo', CG: 'congo', MK: 'north macedonia', GB: 'united kingdom', US: 'united states', VN: 'vietnam', RU: 'russia', AE: 'united arab emirates', SZ: 'eswatini', CV: 'cape verde' };
+/* 검색어 안에서 국가를 찾을 때 함께 쓰는 도시·동네 단어 */
+const EXTRA = {
+  US: { en: ['usa', 'america', 'los angeles', 'new york', 'las vegas', 'miami', 'san francisco', 'chicago', 'hollywood'], ko: ['미국', '로스앤젤레스', '뉴욕', '라스베이거스'] },
+  CA: { en: ['toronto', 'vancouver', 'montreal'], ko: ['캐나다', '토론토', '밴쿠버'] },
+  GB: { en: ['uk', 'england', 'london', 'britain'], ko: ['영국', '런던'] },
+  DE: { en: ['berlin', 'munich', 'frankfurt', 'hamburg'], ko: ['독일', '베를린', '뮌헨'] },
+  FR: { en: ['paris'], ko: ['프랑스', '파리'] },
+  SG: { en: [], ko: ['싱가포르'] },
+  KR: { en: ['korea', 'seoul', 'busan', 'gangnam', 'seongsu', 'hannam', 'hongdae', 'myeongdong', 'jamsil', 'yeouido', 'gwanghwamun', 'incheon', 'daegu', 'jeju'], ko: ['한국', '대한민국', '서울', '강남', '성수', '한남', '홍대', '명동', '잠실', '여의도', '광화문', '부산', '인천', '대구', '제주'] },
+  JP: { en: ['tokyo', 'osaka', 'shibuya'], ko: ['일본', '도쿄', '오사카'] },
+  CN: { en: ['shanghai', 'beijing', 'shenzhen', 'guangzhou'], ko: ['중국', '상하이', '베이징'] },
+  HK: { en: ['tsim sha tsui', 'causeway bay'], ko: ['홍콩'] },
+  TW: { en: ['taipei'], ko: ['대만', '타이베이'] },
+  TH: { en: ['bangkok'], ko: ['태국', '방콕'] },
+  ID: { en: ['jakarta', 'bali'], ko: ['인도네시아', '자카르타'] },
+  MY: { en: ['kuala lumpur'], ko: ['말레이시아', '쿠알라룸푸르'] },
+  PH: { en: ['manila'], ko: ['필리핀', '마닐라'] },
+  VN: { en: ['hanoi', 'ho chi minh', 'saigon'], ko: ['베트남', '하노이', '호치민'] },
+  IN: { en: ['mumbai', 'delhi', 'bangalore'], ko: ['인도', '뭄바이'] },
+  AU: { en: ['sydney', 'melbourne'], ko: ['호주', '시드니'] },
+  AE: { en: ['uae', 'dubai', 'abu dhabi'], ko: ['두바이', '아랍에미리트'] },
+  SA: { en: ['riyadh'], ko: ['사우디'] },
+  MX: { en: ['mexico city'], ko: ['멕시코'] },
+  BR: { en: ['sao paulo'], ko: ['브라질', '상파울루'] }
+};
+/* 새 조합을 만들 때 쓰는 장소 (나라 이름 + 대표 도시) */
+const PLACES = {
+  US: { en: ['united states', 'los angeles', 'new york'], ko: ['미국', '로스앤젤레스', '뉴욕'] },
+  CA: { en: ['canada', 'toronto', 'vancouver'], ko: ['캐나다', '토론토'] },
+  GB: { en: ['united kingdom', 'london'], ko: ['영국', '런던'] },
+  DE: { en: ['germany', 'berlin'], ko: ['독일', '베를린'] },
+  FR: { en: ['france', 'paris'], ko: ['프랑스', '파리'] },
+  SG: { en: ['singapore'], ko: ['싱가포르'] },
+  KR: { en: ['south korea', 'seoul'], ko: ['서울', '성수', '강남', '홍대', '명동', '한남'] },
+  JP: { en: ['japan', 'tokyo'], ko: ['일본', '도쿄'] }
+};
+const COUNTRY_ALIAS = {
+  '대한민국': 'KR', '한국': 'KR', 'korea': 'KR', 'republic of korea': 'KR', 'korea, south': 'KR', '홍콩': 'HK', 'hong kong sar china': 'HK', 'hong kong sar': 'HK',
+  '대만': 'TW', '타이완': 'TW', '마카오': 'MO', 'macao': 'MO', 'macau sar china': 'MO', '미국': 'US', 'usa': 'US', 'united states of america': 'US',
+  '영국': 'GB', 'uk': 'GB', 'great britain': 'GB', '체코': 'CZ', 'czechia': 'CZ', '튀르키예': 'TR', '터키': 'TR', 'türkiye': 'TR', 'turkiye': 'TR',
+  '미얀마': 'MM', 'myanmar (burma)': 'MM', 'burma': 'MM', '러시아': 'RU', '베트남': 'VN', 'viet nam': 'VN', 'uae': 'AE', '아랍에미리트': 'AE',
+  '코트디부아르': 'CI', 'côte d’ivoire': 'CI', "côte d'ivoire": 'CI', 'ivory coast': 'CI', '북마케도니아': 'MK', 'macedonia': 'MK', 'swaziland': 'SZ',
+  '카보베르데': 'CV', 'cabo verde': 'CV', 'congo - kinshasa': 'CD', 'congo - brazzaville': 'CG', '코소보': 'XK', 'palestinian territories': 'PS', '팔레스타인': 'PS'
+};
+
+function nameOf(code, loc) {
+  try { return new Intl.DisplayNames([loc], { type: 'region' }).of(code) || code; } catch (e) { return code; }
+}
+/* 나라 목록: [{code, ko, en, group, terms, places}] */
+function buildRegions() {
+  const dnKo = (() => { try { return new Intl.DisplayNames(['ko'], { type: 'region' }); } catch (e) { return null; } })();
+  const dnEn = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
+  const out = [];
+  for (const code of CC_LIST) {
+    let ko = code, en = code;
+    try { if (dnKo) ko = (dnKo.of(code) || code).replace(/\s*\(.*\)\s*/g, '').trim(); } catch (e) { }
+    try { if (dnEn) en = dnEn.of(code) || code; } catch (e) { }
+    if (code === 'KR') ko = '한국';
+    if (ko === code && en === code) continue;
+    const enC = EN_FIX[code] || norm(en).replace(/\s*\(.*\)\s*/g, '').replace(/\s+sar china$/, '').trim();
+    const ex = EXTRA[code] || { en: [], ko: [] };
+    const base = [enC, norm(en).replace(/\s*\(.*\)\s*/g, '').trim(), norm(ko)].filter(t => t && (t.length >= 3 || (/[가-힯]/.test(t) && t.length >= 2)));
+    const terms = uniq(base.concat(ex.en, ex.ko));
+    const pl = PLACES[code] || { en: [enC], ko: [ko] };
+    out.push({ code, ko, en: enC, group: groupOf(code), terms, places: pl });
+  }
+  return out;
+}
+const REGIONS = buildRegions();
+const REGION_BY = new Map(REGIONS.map(r => [r.code, r]));
+
+/* 국가 이름(파일에 적힌 그대로) → 나라 코드 */
+const NAME_INDEX = (() => {
+  const m = new Map();
+  for (const r of REGIONS) { m.set(norm(r.ko), r.code); m.set(norm(nameOf(r.code, 'ko')), r.code); m.set(norm(nameOf(r.code, 'en')), r.code); m.set(r.en, r.code); m.set(r.code.toLowerCase(), r.code); }
+  for (const k in COUNTRY_ALIAS) m.set(norm(k), COUNTRY_ALIAS[k]);
+  return m;
+})();
+function matchCountry(name) {
+  const n = norm(name);
+  return NAME_INDEX.get(n) || NAME_INDEX.get(n.replace(/\s*\(.*\)\s*/g, '').trim()) || null;
+}
+
+/* ---------- ① 국가별 노출 ---------- */
+function weightedPos(items) {
+  let w = 0, s = 0;
+  for (const c of items) if (c.pos != null && c.imp > 0) { w += c.imp; s += c.pos * c.imp; }
+  return w ? s / w : null;
+}
+function aggCountries(list) {
+  const cs = list.map(c => {
+    const code = matchCountry(c.name);
+    const reg = code ? REGION_BY.get(code) : null;
+    return { name: c.name, code, group: groupOf(code), imp: c.imp, clicks: c.clicks, pos: c.pos, ctr: c.clicks != null && c.imp ? c.clicks / c.imp : null, ko: reg ? reg.ko : c.name };
+  }).sort((a, b) => b.imp - a.imp);
+  const total = cs.reduce((s, c) => s + c.imp, 0);
+  const groups = GROUP_DEFS.map(g => {
+    const m = cs.filter(c => c.group === g.id);
+    const imp = m.reduce((s, c) => s + c.imp, 0);
+    const hasClicks = m.some(c => c.clicks != null);
+    const clicks = hasClicks ? m.reduce((s, c) => s + (c.clicks || 0), 0) : null;
+    return { id: g.id, label: g.label, n: m.length, members: m, imp, share: total ? imp / total : 0, clicks, ctr: clicks != null && imp ? clicks / imp : null, pos: weightedPos(m) };
+  }).filter(g => g.n > 0);
+  const clicksAll = cs.some(c => c.clicks != null) ? cs.reduce((s, c) => s + (c.clicks || 0), 0) : null;
+  return { countries: cs, groups, total: { imp: total, clicks: clicksAll, ctr: clicksAll != null && total ? clicksAll / total : null, pos: weightedPos(cs) } };
+}
+
+/* ---------- ② 확장 키워드 ---------- */
+let _TERMS = null;
+function termIndex() {
+  if (_TERMS) return _TERMS;
+  const arr = [];
+  for (const r of REGIONS) for (const t of r.terms) arr.push({ t, code: r.code, re: isAscii(t) ? new RegExp('(^|[^a-z0-9])' + reEsc(t) + '($|[^a-z0-9])') : null });
+  arr.sort((a, b) => b.t.length - a.t.length);
+  _TERMS = arr; return arr;
+}
+function findPlace(q) {
+  for (const x of termIndex()) {
+    if (!q.includes(x.t)) continue;
+    if (x.re && !x.re.test(q)) continue;
+    return { code: x.code, place: x.t };
+  }
+  return null;
+}
+function mediaOf(q, mediaTerms) {
+  const m = mediaTerms.filter(t => hasTerm(q, t)).sort((a, b) => b.length - a.length)[0] || '';
+  if (m === 'out of home' || m === 'out-of-home') return 'ooh';
+  if (/ advertising$/.test(m)) return m.replace(/ advertising$/, '');
+  if (m === 'digital out of home') return 'dooh';
+  return m;
+}
+function intentOf(q) {
+  if (/\b(cost|costs|price|prices|pricing|rate|rates|fee|fees|how much)\b/.test(q) || /비용|가격|단가|견적/.test(q)) return '가격';
+  if (/\b(agency|agencies|company|companies|provider|providers|vendor|firm)\b/.test(q) || /대행|업체|회사|에이전시/.test(q)) return '에이전시·회사';
+  if (/^(how|what|where|which|why|who|when|can|should|is|are|does|do)\b/.test(q) || /\?|어떻게|무엇|얼마|방법/.test(q) || q.split(' ').length >= 6) return '질문형';
+  if (/\b(market|size|guide|trend|trends|statistics|report|overview|regulations?|laws?)\b/.test(q) || /시장|규모|트렌드|가이드|규제/.test(q)) return '시장·리서치';
+  return '일반';
+}
+/* 검색어 한 줄씩: 어느 나라(또는 도시)를 가리키는지, 어떤 매체어인지 붙인다 */
+function tagQueries(queries, cfg) {
+  return queries.map(r => {
+    const q = norm(r.query), pl = findPlace(q);
+    const brand = cfg.brand.some(b => hasTerm(q, b));
+    return Object.assign({}, r, { q, lang: detectLang(q), code: pl ? pl.code : null, place: pl ? pl.place : '', media: mediaOf(q, cfg.media), intent: intentOf(q), brand });
+  });
+}
+function makeConfig(f) {
+  return {
+    brand: list(f.brand), media: list(f.media),
+    audience: String(f.audience || '').split(/[,\n]/).map(s => s.trim()).filter(Boolean),
+    formats: String(f.formats || '').split(/[,\n]/).map(s => s.trim()).filter(Boolean),
+    minImp: Math.max(0, toNum(f.minImp) || 0)
+  };
+}
+const tierOf = pos => pos == null ? 'deep' : pos <= 10 ? 'top' : pos <= 13 ? 'edge' : 'near';
+const TIER_LABEL = { top: '10위 안 (유지)', edge: '10위 경계 (10~13위)', near: '보강 후보 (13위 이후)', deep: '순위 불명' };
+/* sel: 선택한 나라 코드 Set. opt: {minImp, rankMax, includeTop} → [{code, region, items:[...], total}] */
+function expandKeywords(tagged, sel, opt) {
+  const by = new Map();
+  for (const r of tagged) {
+    if (!r.code || !sel.has(r.code) || r.brand || r.pos == null) continue;
+    if (r.imp < (opt.minImp || 0) || r.pos > opt.rankMax) continue;
+    if (r.pos <= 10 && !opt.includeTop) continue;
+    const gap = Math.max(0, r.pos - 10);
+    const it = Object.assign({}, r, { gap, tier: tierOf(r.pos), score: r.imp / (1 + gap) });
+    if (!by.has(r.code)) by.set(r.code, []);
+    by.get(r.code).push(it);
+  }
+  const allByCode = new Map();
+  for (const r of tagged) if (r.code && sel.has(r.code) && !r.brand) allByCode.set(r.code, (allByCode.get(r.code) || 0) + 1);
+  const out = [];
+  for (const code of sel) {
+    const items = (by.get(code) || []).sort((a, b) => b.score - a.score);
+    items.forEach((x, i) => { x.rank = i + 1; });
+    out.push({ code, region: REGION_BY.get(code), items, all: allByCode.get(code) || 0 });
+  }
+  return out.sort((a, b) => b.items.length - a.items.length || (a.region ? a.region.ko : '').localeCompare(b.region ? b.region.ko : ''));
+}
+function trendsUrl(terms, code, lang) {
+  const q = terms.slice(0, 5).map(encodeURIComponent).join(',');
+  return 'https://trends.google.com/trends/explore?date=today%2012-m&q=' + q + (code ? '&geo=' + code : '') + '&hl=' + (lang === 'ko' ? 'ko' : 'en');
+}
+
+function decodeBuf(buf) {
+  const u = new Uint8Array(buf);
+  if (u[0] === 0xFF && u[1] === 0xFE) return new TextDecoder('utf-16le').decode(u.subarray(2));
+  if (u[0] === 0xFE && u[1] === 0xFF) return new TextDecoder('utf-16be').decode(u.subarray(2));
+  return new TextDecoder('utf-8').decode(u).replace(/^﻿/, '');
+}
+function parseDelimited(text) {
+  const lines = text.split(/\r?\n/);
+  const probe = lines.filter(l => l.trim()).slice(0, 8).join('\n');
+  const delim = (probe.match(/\t/g) || []).length >= (probe.match(/,/g) || []).length && /\t/.test(probe) ? '\t' : ',';
+  const rows = [];
+  for (const line of lines) {
+    if (!line.length) { rows.push([]); continue; }
+    const cells = []; let cur = '', q = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (q) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === delim) { cells.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    cells.push(cur); rows.push(cells);
+  }
+  return rows;
+}
+function parseTrendsText(text) {
+  const rows = parseDelimited(text);
+  const hi = rows.findIndex(r => r.length > 1 && /^(주|일|월|시간|week|day|month|time|date|날짜)$/i.test(String(r[0] || '').trim()));
+  if (hi < 0) return [];
+  const names = rows[hi].slice(1).map(c => String(c).replace(/\s*[:：]\s*\(.*\)\s*$/, '').trim());
+  const sums = names.map(() => ({ s: 0, n: 0 }));
+  for (let i = hi + 1; i < rows.length; i++) {
+    const r = rows[i]; if (!r || r.length < 2) continue;
+    names.forEach((_, j) => {
+      let v = String(r[j + 1] == null ? '' : r[j + 1]).trim();
+      if (v === '') return;
+      const x = v.startsWith('<') ? 0.5 : parseFloat(v);
+      if (!isNaN(x)) { sums[j].s += x; sums[j].n++; }
+    });
+  }
+  return names.map((t, j) => ({ term: t, avg: sums[j].n ? sums[j].s / sums[j].n : null })).sort((a, b) => (b.avg || 0) - (a.avg || 0));
+}
+/* 형식어별 문구 틀. 제목은 경쟁사 분석(2026-12-17) 기준: 질문형 제목은 쓰지 않고(질문은 H2·FAQ로), 연도를 붙이고,
+   '장소 + 매체어' 뼈대에 '대상(to reach / for)'을 덧붙임. 시리즈 번호·가격·최상급 문구는 넣지 않음. */
+const FMT_LABEL = {
+  'cost': '비용·가격', 'how to': '구매 방법', 'best': '추천 선별', 'top 3': '위치 Top 3', 'guide': '총정리 가이드', 'trends': '시장·트렌드', 'case': '집행 사례',
+  '비용': '비용·가격', '사례': '집행 사례', '후기': '집행 후기', '추천': '추천 선별', '총정리': '총정리', 'a to z': 'A to Z', '가이드': '가이드', '트렌드': '트렌드', '완전 공략': '완전 공략'
+};
+const THE_REGIONS = ['united states', 'united kingdom', 'united arab emirates', 'netherlands', 'philippines'];
+function docFor(region, media, fmt, aud, year, ko) {
+  const f = norm(fmt);
+  if (ko) {
+    const base = region + ' ' + media, y = '(' + year + ')';
+    const d = (kw, title, alt, h2, a) => ({ kw, title, alt, h2, faqQ: h2, faqA: a });
+    if (f === '비용') return d(base + ' 비용', base + ' 비용 가이드 ' + y, base + ' 가격·견적, 무엇에 따라 달라질까 ' + y, base + ' 비용은 얼마인가요?', region + '의 ' + media + ' 비용은 [N]원에서 [N]원 범위입니다(기준일 [날짜], 출처 [N]). 위치·기간·규격에 따라 달라지므로 계획에 맞춰 견적을 안내드립니다.');
+    if (f === '사례') return d(base + ' 사례', base + ' 집행 사례 ' + y, region + '에서 브랜드들은 ' + media + '를 어떻게 썼을까 ' + y, base + ' 집행 사례에는 어떤 것이 있나요?', '[광고주]는 [기간] 동안 ' + region + '의 [위치]에서 ' + media + '를 집행했습니다. [성과 N, 출처 N]');
+    if (f === '후기') return d(base + ' 후기', base + ' 집행 후기 ' + y, base + '를 집행한 광고주의 이야기 ' + y, base + '를 집행한 광고주의 후기는 어떤가요?', '[광고주]는 [집행 목적]을 위해 ' + region + ' ' + media + '를 선택했고, [결과 N]을 확인했습니다.');
+    if (f === '추천') return d(base + ' 추천', base + ' 추천 매체 ' + y, region + ' ' + media + ', 목적별로 고르는 법 ' + y, region + '에서 어떤 ' + media + '를 고르면 좋을까요?', region + '에서는 [위치 1], [위치 2], [위치 3]이 [목적]에 적합합니다. 선택 기준은 [유동 인구·대상·예산]입니다. [근거 N]');
+    if (f === '총정리') return d(base + ' 총정리', year + ' ' + base + ' 총정리', year + ' ' + region + ' ' + media + ' 핵심 정리', region + ' ' + media + '에서 먼저 알아야 할 것은 무엇인가요?', '핵심은 [N]가지입니다. 1) [매체·위치], 2) [집행 방식], 3) [비용·일정]. [기준일 N, 출처 N]');
+    if (f === 'a to z') return d(base + ' a to z', year + ' ' + base + ' A to Z', base + ' A to Z: 위치부터 집행까지 ' + y, region + ' ' + media + '는 어떤 순서로 준비하나요?', '1) [매체 선택], 2) [소재 제작·심의], 3) [일정 확정], 4) [집행·결과 확인] 순서로 진행합니다. 단계별 소요 기간은 [N]입니다.');
+    if (f === '가이드') return d(base + ' 가이드', base + ' 가이드: 위치·형식·비용 ' + y, region + ' ' + media + ' 시작 가이드 ' + y, region + ' ' + media + ' 집행은 어디서부터 시작하나요?', '[목적]을 먼저 정하고 [매체 후보]를 비교한 뒤 [일정·예산]을 확정합니다. 자세한 위치와 비용은 [페이지 링크]에서 확인할 수 있습니다.');
+    if (f === '트렌드') return d(base + ' 트렌드', year + ' ' + base + ' 트렌드', region + ' ' + media + ' 시장 변화 ' + y, region + ' ' + media + ' 최근 트렌드는 무엇인가요?', '최근 [트렌드 1], [트렌드 2], [트렌드 3]이 눈에 띕니다. [기준일 N, 출처 N]');
+    if (f === '완전 공략') return d(base + ' 공략', base + ' 완전 공략 ' + y, region + ' ' + media + ' 집행 전 점검 리스트 ' + y, region + ' ' + media + ' 집행 전에 무엇을 점검해야 하나요?', '[위치], [대상], [일정], [예산]을 먼저 점검합니다. 체크 항목은 [N]가지입니다. [출처 N]');
+    return d(base + ' ' + fmt, base + ' ' + fmt + ' ' + y, base + ' ' + fmt + ' 정리 ' + y, base + ' ' + fmt, '[답변 2~3문장. 수치는 출처와 기준일 표기 N]');
+  }
+  const R = titleCase(region).replace(/\b(Uk|Usa|Uae)\b/g, m => m.toUpperCase()), Rt = (THE_REGIONS.includes(region) ? 'the ' : '') + R, M = media.length <= 4 ? media.toUpperCase() : media;
+  const T = media.length <= 4 ? media.toUpperCase() : titleCase(media);
+  const A = aud ? titleCase(aud) : '';
+  const forA = A ? ' for ' + A : '';
+  const y = ' (' + year + ')';
+  const d = (kw, title, alt, h2, a) => ({ kw, title, alt, h2, faqQ: h2, faqA: a });
+  if (f === 'cost') return d(media + ' advertising cost in ' + region, T + ' Advertising Cost in ' + Rt + ': What to Budget' + y, T + ' Advertising Rates and Pricing Factors in ' + Rt + y,
+    'How much does ' + M + ' advertising cost in ' + Rt + '?',
+    'In ' + Rt + ', ' + M + ' advertising typically costs [N] to [N] per [period] (as of [date], source: [N]). The price depends on [location], [format] and [campaign length]. Contact us for a quote based on your plan.');
+  if (f === 'how to') return d('how to buy ' + media + ' advertising in ' + region, 'How to Buy ' + T + ' Advertising in ' + Rt + forA + y, 'Buying ' + T + ' Advertising in ' + Rt + ': Step-by-Step' + y,
+    'How do you buy ' + M + ' advertising in ' + Rt + '?',
+    'To buy ' + M + ' advertising in ' + Rt + ': 1) choose [location and format], 2) [submit creative and get approval, about [N] days], 3) [confirm the schedule and booking]. [Company] can handle each step.');
+  if (f === 'best') return d('best ' + media + ' advertising in ' + region, 'Best ' + T + ' Advertising in ' + Rt + forA + y, 'Best ' + T + ' Advertising Locations in ' + Rt + forA,
+    'Which ' + M + ' locations work best in ' + Rt + '?',
+    'The most effective ' + M + ' locations in ' + Rt + ' are [location 1], [location 2] and [location 3]. Choose based on [audience], [traffic] and [budget]. [Source N]');
+  if (f === 'top 3') return d('top 3 ' + media + ' advertising locations in ' + region, 'Top 3 ' + T + ' Advertising Locations in ' + Rt + y, 'Top 3 ' + T + ' Media in ' + Rt + forA + y,
+    'What are the top 3 ' + M + ' advertising locations in ' + Rt + '?',
+    '1) [location 1]: [audience, format]. 2) [location 2]: [audience, format]. 3) [location 3]: [audience, format]. Data as of [date], source [N].');
+  if (f === 'guide') return d(region + ' ' + media + ' advertising guide', R + ' ' + T + ' Advertising Guide: Locations, Formats and Costs' + y, 'Complete ' + T + ' Advertising Guide for ' + (A ? A + ' in ' : '') + Rt,
+    'What should you know before advertising on ' + M + ' in ' + Rt + '?',
+    'Start with the market: [2-sentence overview, source N]. Main formats are [format 1] and [format 2]. Plan [N] weeks ahead, and budget [N] (as of [date]). See [guide page link] for locations.');
+  if (f === 'trends') return d(media + ' advertising trends in ' + region, T + ' Advertising Trends in ' + Rt + ': ' + year + ' Market Overview', (A ? A + ' ' : '') + T + ' Campaign Trends in ' + Rt + y,
+    'What are the latest ' + M + ' advertising trends in ' + Rt + '?',
+    'Three trends stand out in ' + Rt + ': [trend 1], [trend 2] and [trend 3] (as of [date], source: [N]).');
+  if (f === 'case') return d(media + ' advertising case study in ' + region, T + ' Advertising Case Studies in ' + Rt + ': What Brands Ran in ' + year, R + ' ' + T + ' Campaign Examples' + forA + y,
+    'Which brands have run ' + M + ' campaigns in ' + Rt + '?',
+    '[Brand] ran a [format] campaign at [location] in [month, year] to [goal]. Result: [N] (source: [N]). See the full case at [case page link].');
+  return d(fmt + ' ' + media + ' ' + region, titleCase(fmt) + ': ' + T + ' in ' + Rt + y, T + ' in ' + Rt + ': ' + titleCase(fmt) + y, titleCase(fmt) + ': ' + M + ' in ' + Rt, '[Answer in 2-3 sentences. Add source and date for every number: N]');
+}
+
+/* ---------- ③ 작성 문구 후보 ---------- */
+const FMT_SRC = {
+  'cost': '가격 질문 검색어', 'how to': '구매 방법형', 'best': '마스컴 Best·Top형', 'top 3': '오브라운 데이터랩 Top 3', 'guide': '마스컴 Complete Guide형',
+  'trends': '오브라운 트렌드 리포트·마스컴 시장 개요', 'case': '오브라운 케이스랩·마스컴 사례',
+  '비용': '가격 질문 검색어', '사례': '오브라운 케이스랩형', '후기': '집행 후기형', '추천': '추천 선별형', '총정리': '오브라운 웹진 해외 글', 'a to z': '오브라운 웹진 해외 글',
+  '가이드': '마스컴 Guide형', '트렌드': '오브라운 트렌드 리포트', '완전 공략': '오브라운 웹진 해외 글'
+};
+const DEF_FMT = { en: ['guide', 'best', 'case', 'top 3', 'cost', 'trends', 'how to'], ko: ['총정리', '사례', '비용', '추천', '가이드', '트렌드', '후기', 'a to z', '완전 공략'] };
+const DEF_MEDIA = { en: ['ooh', 'digital billboard'], ko: ['옥외광고', '전광판'] };
+function fmtFromQuery(q, lg) {
+  if (lg === 'ko') {
+    if (/비용|가격|견적|단가/.test(q)) return '비용';
+    if (/사례/.test(q)) return '사례';
+    if (/후기|리뷰/.test(q)) return '후기';
+    if (/추천/.test(q)) return '추천';
+    if (/총정리/.test(q)) return '총정리';
+    if (/가이드/.test(q)) return '가이드';
+    if (/트렌드/.test(q)) return '트렌드';
+    return null;
+  }
+  if (/\b(cost|costs|price|prices|pricing|rates?|fees?|how much)\b/.test(q)) return 'cost';
+  if (/\bhow to\b/.test(q)) return 'how to';
+  if (/\btop 3\b/.test(q)) return 'top 3';
+  if (/\b(best|top)\b/.test(q)) return 'best';
+  if (/\b(case|campaigns?|examples?)\b/.test(q)) return 'case';
+  if (/\b(trends?|market|report|statistics)\b/.test(q)) return 'trends';
+  if (/\b(guide|overview)\b/.test(q)) return 'guide';
+  return null;
+}
+/* 검색어의 의도에 맞는 형식을 맨 앞에 두고, 기본 순서로 이어서 3개(전체 보기면 전부) */
+function pickFormats(q, lg, cfgFormats, all) {
+  const avail = cfgFormats.map(f => ({ raw: f, key: norm(f) }));
+  const pri = fmtFromQuery(q, lg);
+  const order = (pri ? [pri] : []).concat(DEF_FMT[lg] || DEF_FMT.en);
+  const seen = new Set(), res = [];
+  for (const k of order) { if (seen.has(k)) continue; seen.add(k); const a = avail.find(x => x.key === k); if (a) res.push(a.raw); }
+  avail.forEach(a => { if (!seen.has(a.key)) { seen.add(a.key); res.push(a.raw); } });
+  return all ? res : res.slice(0, 3);
+}
+const DEFAULT_FORMATS = { en: ['cost', 'how to', 'best', 'top 3', 'guide', 'trends', 'case'], ko: ['사례', '비용', '후기', '추천', '총정리', 'A to Z', '가이드', '트렌드'] };
+const FMT_DEFAULT_ON = { en: ['best', 'guide', 'case'], ko: ['총정리', '사례', '비용'] };
+const fmtLang = f => { const k = norm(f); return DEF_FMT.ko.includes(k) ? 'ko' : DEF_FMT.en.includes(k) ? 'en' : detectLang(k) === 'ko' ? 'ko' : 'en'; };
+/* 문구 언어에 맞는 형식어 목록(설정에 없으면 기본 목록) */
+function formatsFor(cfgFormats, lg) { const f = (cfgFormats || []).filter(x => fmtLang(x) === lg); return f.length ? f : DEFAULT_FORMATS[lg]; }
+/* groups: expandKeywords 결과, opt: {lang, year, perRegion, formats(체크한 형식어 목록), addNew, newCombos} */
+function buildDrafts(groups, tagged, sel, cfg0, opt) {
+  const lg = opt.lang === 'ko' ? 'ko' : 'en';
+  const cfg = Object.assign({}, cfg0, { formats: formatsFor(cfg0.formats, lg) });
+  const fl = (opt.formats || []).filter(f => cfg.formats.some(x => norm(x) === norm(f)));
+  const auds = cfg.audience.filter(a => lg === 'ko' ? true : detectLang(norm(a)) === 'en');
+  let ai = 0;
+  const out = [];
+  const mkRow = (kind, g, query, pos, imp, status, place, media, fmt) => {
+    let aud = '';
+    for (let t = 0; t < auds.length; t++) { const a = auds[ai++ % auds.length]; if (!(g.code === 'KR' && lg === 'en' && /korean/i.test(a))) { aud = a; break; } }
+    return { kind, code: g.code, region: g.region ? g.region.ko : g.code, query, pos, imp, status, place, media, fmt, src: FMT_SRC[norm(fmt)] || '', doc: docFor(place, media, fmt, aud, opt.year, lg === 'ko') };
+  };
+  if (!fl.length) return out;
+  for (const g of groups) {
+    const rows = [];
+    const items = g.items.filter(x => x.lang === lg).slice(0, opt.perRegion || 5);
+    for (const it of items) {
+      const media = it.media || DEF_MEDIA[lg][0];
+      fl.forEach(f => rows.push(mkRow('기존 키워드 보강', g, it.query, it.pos, it.imp, TIER_LABEL[it.tier], it.place, media, f)));
+    }
+    if (opt.addNew && g.region) {
+      const places = (g.region.places[lg] || g.region.places.en).slice(0, 2);
+      let made = 0;
+      outer: for (const p of places) for (const m of DEF_MEDIA[lg]) {
+        if (tagged.some(r => !r.brand && textHas(r.query, p) && textHas(r.query, m))) continue;
+        fl.forEach(f => rows.push(mkRow('신규 조합', g, '', null, null, '서치콘솔에 아직 없는 조합', p, m, f)));
+        if (++made >= (opt.newCombos == null ? 2 : opt.newCombos)) break outer;
+      }
+    }
+    if (rows.length) out.push({ code: g.code, region: g.region ? g.region.ko : g.code, rows });
+  }
+  return out;
+}
+/*CORE-END*/
+
+/* ---------- 화면 ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtN = n => n == null ? '-' : Number(n).toLocaleString('en-US');
+const fmtPos = p => p == null ? '-' : p.toFixed(1) + '위';
+const fmtPct = (x, d) => x == null ? '-' : (x * 100).toFixed(d == null ? 2 : d) + '%';
+const posCls = p => p == null ? '' : p <= 10 ? 'good' : p <= 20 ? 'warn' : '';
+const httpsOnly = u => /^https:\/\//i.test(u || '');
+const GROUP_LABEL = Object.fromEntries(GROUP_DEFS.map(g => [g.id, g.label]));
+
+/* 화면 설명용 샘플: 블루밍테라 서치콘솔 분석에서 가져온 일부 수치만 사용(클릭은 알 수 없어 비워 둠) */
+const SAMPLE_Q = [
+  ['advertise in seoul', 62, 8.8], ['advertising in korea', 74, 14.5], ['advertising in south korea', 18, 17.9], ['outdoor advertising seoul', 12, 16.7],
+  ['billboard advertising seoul', 7, 21.1], ['ooh advertising canada', 93, 9.4], ['premium ooh advertising canada', 48, 11.3], ['ooh advertising agency toronto', 121, 21.9],
+  ['ooh berlin', 91, 10.9], ['ooh advertising singapore', 210, 9.8], ['out of home advertising singapore', 269, 16.1], ['ooh bangkok', 103, 7.1],
+  ['dooh bangkok', 108, 12.8], ['ooh thailand', 62, 6.2], ['ooh advertising indonesia', 52, 10.7], ['ooh advertising jakarta', 46, 13.7],
+  ['tsim sha tsui ooh', 78, 13.6], ['advertise in shanghai', 65, 9.65], ['central ooh', 77, 5.5]
+];
+const SAMPLE_C = [['독일', 356, 1, 12.9], ['미국', 2385, 24, 13.3], ['캐나다', 1358, 1, 14.5], ['영국', 1276, 9, 17.0], ['프랑스', 776, 4, 18.5], ['싱가포르', 2874, 7, 20.0], ['대한민국', 1263, 95, 7.5], ['일본', 1757, 23, 13.9]];
+/* 분석 문서에 국가별 수치 없이 묶음 합계만 있는 국가군(샘플에서만 사용) */
+const SAMPLE_G = [['apac', 21, 4236, 26, 13.6], ['eu', 27, 2228, 14, 19.2], ['mea', 0, 794, 4, 15.1], ['latam', 0, 1118, 10, 17.5]];
+function sampleParsed() {
+  return { groupsOnly: SAMPLE_G.map(s => ({ id: s[0], n: s[1], imp: s[2], clicks: s[3], pos: s[4] })), queries: SAMPLE_Q.map(s => ({ query: s[0], imp: s[1], pos: s[2], clicks: null })), pages: [], countries: SAMPLE_C.map(s => ({ name: s[0], imp: s[1], clicks: s[2], pos: s[3] })) };
+}
+
+const state = { parsed: null, isSample: true, cfg: null, agg: null, tagged: [], sel: new Set(), view: 'group', open: new Set(), msOpen: new Set(), groups: [], drafts: [], trends: [], fmt: { en: null, ko: null } };
+const FIELDS = { brand: 's-brand', media: 's-media', audience: 's-aud', formats: 's-fmt' };
+const K = 'kwtool.v3.';
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+const preset = () => $('preset').value;
+
+function readSettings() { const o = {}; for (const k in FIELDS) o[k] = $(FIELDS[k]).value; return o; }
+function fillSettings(p) { for (const k in FIELDS) $(FIELDS[k]).value = p[k]; }
+function loadPreset(id) {
+  let p = PRESETS[id];
+  const saved = lsGet(K + 'set.' + id);
+  if (saved) { try { p = Object.assign({}, p, JSON.parse(saved)); } catch (e) { } }
+  fillSettings(p);
+  let ui = {}; try { ui = JSON.parse(lsGet(K + 'ui.' + id) || '{}'); } catch (e) { }
+  $('d-lang').value = ui.lang || p.lang; $('d-year').value = ui.year || new Date().getFullYear();
+  $('d-n').value = ui.n || '5'; $('d-new').checked = ui.add !== false;
+  state.fmt = { en: Array.isArray(ui.fmEn) ? ui.fmEn : null, ko: Array.isArray(ui.fmKo) ? ui.fmKo : null };
+  $('k-rank').value = ui.rank || '20'; $('k-min').value = ui.min != null ? ui.min : p.minImp; $('k-top').checked = !!ui.top;
+  let sel = null; try { sel = JSON.parse(lsGet(K + 'sel.' + id) || 'null'); } catch (e) { }
+  state.sel = new Set(Array.isArray(sel) ? sel.filter(c => REGION_BY.has(c)) : p.sel.split(',').filter(c => REGION_BY.has(c)));
+}
+function saveSettings() { lsSet(K + 'set.' + preset(), JSON.stringify(readSettings())); }
+function saveUi() {
+  lsSet(K + 'ui.' + preset(), JSON.stringify({ lang: $('d-lang').value, year: $('d-year').value, n: $('d-n').value, fmEn: state.fmt.en, fmKo: state.fmt.ko, add: $('d-new').checked, rank: $('k-rank').value, min: $('k-min').value, top: $('k-top').checked }));
+}
+function saveSel() { lsSet(K + 'sel.' + preset(), JSON.stringify([...state.sel])); }
+function setStatus(msg, err) { const s = $('status'); s.textContent = msg; s.className = err ? 'err' : 'muted'; }
+
+/* ---------- 파일 읽기 ---------- */
+async function readSheets(fileList) {
+  const sheets = [];
+  for (const f of fileList) {
+    const wb = /\.csv$/i.test(f.name) ? XLSX.read(await f.text(), { type: 'string' }) : XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    wb.SheetNames.forEach(n => sheets.push({ name: n, rows: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: null, raw: true }) }));
+  }
+  return sheets;
+}
+async function onFiles(fl) {
+  if (!fl || !fl.length) return;
+  try {
+    if (typeof XLSX === 'undefined') throw new Error('엑셀 읽기 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');
+    const p = extractFromSheets(await readSheets(fl));
+    if (!p.queries.length && !p.countries.length) throw new Error('검색어 시트나 국가 시트를 찾지 못했습니다. 서치콘솔 실적 화면에서 내보낸 엑셀인지 확인해 주세요.');
+    const base = state.isSample || !state.parsed ? { queries: [], pages: [], countries: [] } : state.parsed;
+    state.parsed = { queries: p.queries.length ? p.queries : base.queries, pages: [], countries: p.countries.length ? p.countries : base.countries };
+    state.isSample = false;
+    const q = state.parsed.queries.length, c = state.parsed.countries.length;
+    setStatus('읽기 완료: 검색어 ' + q.toLocaleString() + '개 · 국가 ' + c + '개' + (!c ? ' (국가 시트가 없어 ① 국가별 노출은 비어 있습니다. 서치콘솔 엑셀 내보내기 파일에는 국가 시트가 함께 들어 있습니다.)' : '') + (!q ? ' (검색어 시트가 없어 ②③은 비어 있습니다.)' : ''), !c || !q);
+    run();
+  } catch (e) { setStatus(e.message || String(e), true); }
+}
+
+function run() {
+  state.cfg = makeConfig(Object.assign({}, readSettings()));
+  state.tagged = tagQueries(state.parsed.queries, state.cfg);
+  state.agg = aggCountries(state.parsed.countries || []);
+  if (state.isSample && state.parsed.groupsOnly) addGroupOnly(state.agg, state.parsed.groupsOnly);
+  state.impBy = {}; state.agg.countries.forEach(c => { if (c.code) state.impBy[c.code] = c.imp; });
+  renderAll();
+}
+/* 샘플용: 국가별 수치 없이 묶음 합계만 있는 국가군을 표에 덧붙이고 합계를 다시 계산 */
+function addGroupOnly(a, extra) {
+  extra.forEach(x => {
+    if (a.groups.some(g => g.id === x.id)) return;
+    a.groups.push({ id: x.id, label: GROUP_LABEL[x.id], n: x.n, members: [], only: true, imp: x.imp, clicks: x.clicks, ctr: x.imp ? x.clicks / x.imp : null, pos: x.pos });
+  });
+  const order = GROUP_DEFS.map(g => g.id);
+  a.groups.sort((p, q) => order.indexOf(p.id) - order.indexOf(q.id));
+  const imp = a.groups.reduce((t, g) => t + g.imp, 0), clicks = a.groups.reduce((t, g) => t + (g.clicks || 0), 0);
+  a.total = { imp, clicks, ctr: imp ? clicks / imp : null, pos: imp ? a.groups.reduce((t, g) => t + g.pos * g.imp, 0) / imp : null };
+  a.groups.forEach(g => { g.share = imp ? g.imp / imp : 0; });
+}
+const impOf = code => (state.impBy && state.impBy[code]) || 0;
+function renderAll() {
+  const b = $('banner');
+  b.hidden = !state.isSample;
+  b.textContent = state.isSample ? '샘플 화면입니다. 블루밍테라 서치콘솔 분석에서 가져온 일부 수치입니다. 나라별 수치는 8개국만 있고, 나머지 국가군(기타 아시아·태평양 등)은 묶음 합계만 넣었습니다. 키워드는 19개이며 클릭은 알 수 없어 비웠습니다. 위에 파일을 올리면 실제 데이터로 바뀝니다.' : '';
+  renderMs(); renderGeo(); renderFmt(); renderKw();
+}
+
+/* ---------- 지역 드롭다운 ---------- */
+function msSummary() {
+  const n = state.sel.size;
+  $('ms-btn').textContent = '지역 선택 · ' + (n ? n + '개 고름' : '없음') + ' ▾';
+  const names = [...state.sel].map(c => REGION_BY.get(c)).filter(Boolean).map(r => r.ko);
+  $('selchips').innerHTML = names.slice(0, 10).map(n2 => '<span class="tag">' + esc(n2) + '</span>').join('') + (names.length > 10 ? '<span class="muted"> 외 ' + (names.length - 10) + '개</span>' : '');
+}
+function renderMs() {
+  const q = norm($('ms-q').value);
+  let html = '';
+  for (const g of GROUP_DEFS) {
+    const all = REGIONS.filter(r => r.group === g.id);
+    if (!all.length) continue;
+    let regs = all.slice().sort((x, y) => impOf(y.code) - impOf(x.code) || x.ko.localeCompare(y.ko, 'ko'));
+    if (q) regs = regs.filter(r => norm(r.ko).includes(q) || r.en.includes(q) || r.terms.some(t => t.includes(q)));
+    if (q && !regs.length) continue;
+    const n = all.filter(r => state.sel.has(r.code)).length;
+    const open = q ? true : state.msOpen.has(g.id);
+    html += '<details data-g="' + g.id + '"' + (open ? ' open' : '') + '><summary><label><input type="checkbox" class="gchk" data-g="' + g.id + '"> ' + esc(g.label) + '</label><span class="muted small">' + n + '/' + all.length + '</span></summary><div class="ms-grid">' +
+      regs.map(r => '<label><input type="checkbox" data-c="' + r.code + '"' + (state.sel.has(r.code) ? ' checked' : '') + '> ' + esc(r.ko) + (impOf(r.code) ? ' <span class="muted small">' + fmtN(impOf(r.code)) + '</span>' : '') + '</label>').join('') + '</div></details>';
+  }
+  $('ms-list').innerHTML = html || '<p class="empty">찾는 나라가 없습니다.</p>';
+  GROUP_DEFS.forEach(g => {
+    const el = $('ms-list').querySelector('.gchk[data-g="' + g.id + '"]'); if (!el) return;
+    const all = REGIONS.filter(r => r.group === g.id), n = all.filter(r => state.sel.has(r.code)).length;
+    el.checked = n === all.length && n > 0; el.indeterminate = n > 0 && n < all.length;
+  });
+  msSummary();
+}
+function setSel(codes) { state.sel = new Set(codes); saveSel(); renderMs(); renderGeo(); renderKw(); }
+
+/* ---------- ① 국가별 노출 ---------- */
+function numCells(x, total) {
+  const share = total ? x.imp / total : 0;
+  return '<td class="num">' + fmtN(x.imp) + '</td><td><div class="bar" title="' + fmtPct(share, 1) + '"><i style="width:' + Math.max(1, Math.round(share * 100)) + '%"></i></div><span class="small muted">' + fmtPct(share, 1) + '</span></td>' +
+    '<td class="num">' + fmtN(x.clicks) + '</td><td class="num">' + fmtPct(x.ctr) + '</td><td class="num"><span class="pos ' + posCls(x.pos) + '">' + fmtPos(x.pos) + '</span></td>';
+}
+function selBox(codes, label, attr) {
+  const n = codes.filter(c => state.sel.has(c)).length;
+  return '<label class="geo-sel"><input type="checkbox" ' + attr + (codes.length && n === codes.length ? ' checked' : '') + (n > 0 && n < codes.length ? ' data-ind="1"' : '') + '> ' + label + '</label>';
+}
+function renderGeo() {
+  const a = state.agg, box = $('geo-body');
+  $('geo-q').hidden = state.view !== 'flat';
+  $('geo-toggle').hidden = state.view !== 'group';
+  if (!a || !a.countries.length) { box.innerHTML = '<p class="empty">국가 데이터가 없습니다. 서치콘솔 엑셀(내보내기 파일)에는 \'국가\' 시트가 함께 들어 있으니, 그 파일을 올려 주세요.</p>'; return; }
+  const tot = a.total.imp;
+  const head = '<thead><tr>' + (state.view === 'flat' ? '<th class="num">순위</th>' : '') + '<th>' + (state.view === 'group' ? '국가군 · 국가 (체크 = 지역 선택)' : '국가 (체크 = 지역 선택)') + '</th><th class="num">노출</th><th>노출 비중</th><th class="num">클릭</th><th class="num">CTR</th><th class="num">평균 순위</th></tr></thead>';
+  let rows = '';
+  if (state.view === 'group') {
+    for (const g of a.groups) {
+      const open = state.open.has(g.id), codes = g.members.map(m => m.code).filter(Boolean);
+      const tg = g.only ? '<span class="tgph"></span>' : '<button type="button" class="tg" data-g="' + g.id + '" aria-expanded="' + open + '" aria-label="' + esc(g.label) + (open ? ' 접기' : ' 펼치기') + '">' + (open ? '−' : '+') + '</button>';
+      const lab = codes.length ? selBox(codes, '<b>' + esc(g.label) + '</b>', 'data-gsel="' + g.id + '"') : '<b>' + esc(g.label) + '</b>';
+      rows += '<tr class="grp"><td>' + tg + lab + ' <span class="muted small">' + (g.n ? g.n + '개국' : '') + (g.only ? (g.n ? ' · ' : '') + '샘플에는 국가별 수치 없음' : '') + '</span></td>' + numCells(g, tot) + '</tr>';
+      if (open) for (const m of g.members) rows += '<tr class="mem"><td>' + (m.code ? selBox([m.code], esc(m.ko), 'data-c="' + m.code + '"') : esc(m.ko)) + '</td>' + numCells(m, tot) + '</tr>';
+    }
+  } else {
+    const q = norm($('geo-q').value);
+    a.countries.forEach((c, i) => {
+      if (q && !norm(c.ko).includes(q) && !norm(c.name).includes(q)) return;
+      rows += '<tr><td class="num">' + (i + 1) + '</td><td>' + (c.code ? selBox([c.code], esc(c.ko), 'data-c="' + c.code + '"') : esc(c.ko)) + '<span class="tag">' + esc(GROUP_LABEL[c.group] || '') + '</span></td>' + numCells(c, tot) + '</tr>';
+    });
+  }
+  rows += '<tr class="tot">' + (state.view === 'flat' ? '<td></td>' : '') + '<td>합계' + (state.isSample ? ' <span class="muted small">(샘플에 있는 묶음의 합)</span>' : '') + '</td>' + numCells({ imp: a.total.imp, clicks: a.total.clicks, ctr: a.total.ctr, pos: a.total.pos }, tot) + '</tr>';
+  box.innerHTML = '<div class="tw"><table>' + head + '<tbody>' + rows + '</tbody></table></div>' + (a.groups.some(g => g.id === 'etc') ? '<p class="note">분류 못한 나라는 \'기타\' 묶음에 따로 모았습니다.</p>' : '');
+  box.querySelectorAll('input[data-ind]').forEach(el => { el.indeterminate = true; });
+}
+function geoTable() {
+  const a = state.agg, head = ['국가군', '국가', '노출', '노출 비중', '클릭', 'CTR', '평균 순위'];
+  const row = (g, n, x) => [g, n, x.imp, a.total.imp ? (x.imp / a.total.imp * 100).toFixed(1) + '%' : '', x.clicks == null ? '' : x.clicks, x.ctr == null ? '' : (x.ctr * 100).toFixed(2) + '%', x.pos == null ? '' : x.pos.toFixed(1)];
+  const body = [];
+  if (state.view === 'group') a.groups.forEach(g => { body.push(row(g.label, '(묶음 합계)', g)); g.members.forEach(m => body.push(row(g.label, m.ko, m))); });
+  else a.countries.forEach(c => body.push(row(GROUP_LABEL[c.group] || '', c.ko, c)));
+  body.push(row('', '합계', a.total));
+  return [head].concat(body);
+}
+
+/* ---------- ② 확장 키워드 ---------- */
+const kwOpt = () => ({ minImp: Math.max(0, toNum($('k-min').value) || 0), rankMax: toNum($('k-rank').value) || 20, includeTop: $('k-top').checked });
+function trendLink(code, terms, lang) { return trendsUrl(terms, code, lang); }
+function renderKw() {
+  state.groups = expandKeywords(state.tagged, state.sel, kwOpt()).slice().sort((p, q) => impOf(q.code) - impOf(p.code));
+  const box = $('kw-body');
+  if (!state.sel.size) { box.innerHTML = '<p class="empty">위에서 지역을 하나 이상 고르세요. (타겟 6국 버튼이나 국가별 노출 표의 체크박스로 고를 수 있습니다.)</p>'; renderDraft(); return; }
+  if (!state.parsed.queries.length) { box.innerHTML = '<p class="empty">검색어 데이터가 없습니다. 서치콘솔 엑셀을 올려 주세요.</p>'; renderDraft(); return; }
+  const none = state.groups.filter(g => !g.all), have = state.groups.filter(g => g.all);
+  const noneHtml = none.length ? '<p class="empty rgnone"><b>검색어에 나온 적 없는 지역 ' + none.length + '곳</b>: ' + none.map(g => esc(g.region ? g.region.ko : g.code)).join(', ') + '. 서치콘솔에 이 지역 이름이 들어간 검색어가 없어, \'작성 문구 후보\' 탭에서 새 조합으로 제안합니다.</p>' : '';
+  box.innerHTML = have.map(g => {
+    const r = g.region, lang = $('d-lang').value;
+    const link = g.items.length ? ' <a href="' + esc(trendLink(g.code, g.items.slice(0, 5).map(i => i.query), lang)) + '" target="_blank" rel="noopener">트렌드 비교 ↗</a>' : '';
+    let body;
+    if (g.items.length) {
+      body = '<div class="tw"><table><thead><tr><th class="num">우선</th><th>검색어</th><th class="num">노출</th><th class="num">클릭</th><th class="num">평균 순위</th><th class="num">10위까지</th><th>상태</th><th>트렌드</th></tr></thead><tbody>' +
+        g.items.map(i => '<tr><td class="num">' + i.rank + '</td><td class="kw">' + esc(i.query) + '</td><td class="num">' + fmtN(i.imp) + '</td><td class="num">' + fmtN(i.clicks) + '</td><td class="num"><span class="pos ' + posCls(i.pos) + '">' + fmtPos(i.pos) + '</span></td><td class="num">' + (i.pos > 10 ? '−' + (i.pos - 10).toFixed(1) : '유지') + '</td><td><span class="pill ' + i.tier + '">' + esc(TIER_LABEL[i.tier]) + '</span></td><td><a href="' + esc(trendLink(g.code, [i.query], lang)) + '" target="_blank" rel="noopener" aria-label="' + esc(i.query) + ' 트렌드 보기">↗</a></td></tr>').join('') + '</tbody></table></div>';
+    } else {
+      body = '<p class="empty">' + (g.all ? '이 지역 이름이 들어간 검색어 ' + g.all + '개는 있지만, 지금 조건(순위 범위·최소 노출)에 맞는 후보가 없습니다. 조건을 바꾸거나 \'10위 안 검색어도 보기\'를 켜 보세요.' : '') + '</p>';
+    }
+    return '<div class="rg"><h3>' + esc(r ? r.ko : g.code) + '<span class="muted small">후보 ' + g.items.length + '개 · 지역 이름이 들어간 검색어 ' + g.all + '개</span>' + link + '</h3>' + body + '</div>';
+  }).join('') + noneHtml;
+  renderDraft();
+}
+function kwTable() {
+  const head = ['지역', '우선', '검색어', '노출', '클릭', '평균 순위', '10위까지', '상태', '이번 달 선택'];
+  const body = [];
+  state.groups.forEach(g => g.items.forEach(i => body.push([g.region ? g.region.ko : g.code, i.rank, i.query, i.imp, i.clicks == null ? '' : i.clicks, i.pos.toFixed(1), i.pos > 10 ? (i.pos - 10).toFixed(1) : '유지', TIER_LABEL[i.tier], ''])));
+  return [head].concat(body);
+}
+
+/* ---------- ③ 작성 문구 후보 ---------- */
+/* 형식 체크박스 */
+const draftLang = () => $('d-lang').value === 'ko' ? 'ko' : 'en';
+function fmtList(lg) { return formatsFor(state.cfg ? state.cfg.formats : [], lg || draftLang()); }
+function fmtChecked(lg) {
+  const list = fmtList(lg), saved = state.fmt[lg];
+  const base = Array.isArray(saved) ? saved : FMT_DEFAULT_ON[lg];
+  return list.filter(f => base.some(x => norm(x) === norm(f)));
+}
+function renderFmt() {
+  const lg = draftLang(), on = fmtChecked(lg);
+  $('fmt-list').innerHTML = fmtList(lg).map(f => '<label title="' + esc(FMT_SRC[norm(f)] || '') + '"><input type="checkbox" data-f="' + esc(f) + '"' + (on.includes(f) ? ' checked' : '') + '> ' + esc(lg === 'en' ? titleCase(f) : f) + '</label>').join('');
+}
+function readFmt() { return [...$('fmt-list').querySelectorAll('input[data-f]')].filter(i => i.checked).map(i => i.dataset.f); }
+const DRAFT_MAX_REGIONS = 12;
+const draftOpt = () => ({ lang: draftLang(), year: toNum($('d-year').value) || new Date().getFullYear(), perRegion: toNum($('d-n').value) || 5, formats: fmtChecked(draftLang()), addNew: $('d-new').checked, newCombos: 2 });
+function renderDraft() {
+  const box = $('dr-body');
+  if (!state.sel.size) { box.innerHTML = '<p class="empty">위에서 지역을 하나 이상 고르세요.</p>'; state.drafts = []; return; }
+  if (!draftOpt().formats.length) { box.innerHTML = '<p class="empty">위에서 형식을 하나 이상 체크하세요.</p>'; state.drafts = []; return; }
+  let all = buildDrafts(state.groups, state.tagged, state.sel, state.cfg, draftOpt()), cut = 0;
+  if (all.length > DRAFT_MAX_REGIONS) { cut = all.length - DRAFT_MAX_REGIONS; all = all.slice(0, DRAFT_MAX_REGIONS); }
+  state.drafts = all;
+  if (!state.drafts.length) { box.innerHTML = '<p class="empty">만들 문구가 없습니다. \'새 조합도 보기\'를 켜거나, 문구 언어를 검색어 언어에 맞춰 보세요. (영어 검색어는 영어, 한국어 검색어는 한국어 문구로만 만듭니다.)</p>'; return; }
+  const gk = r => r.kind === '기존 키워드 보강' ? 'q|' + r.query : 'n|' + r.place + '|' + r.media;
+  box.innerHTML = state.drafts.map(g => {
+    const rows = g.rows;
+    const spans = rows.map((r, i) => { if (i > 0 && gk(rows[i - 1]) === gk(r)) return 0; let n = 1; while (rows[i + n] && gk(rows[i + n]) === gk(r)) n++; return n; });
+    const body = rows.map((r, i) => {
+      const d = r.doc;
+      let first = '';
+      if (spans[i] > 0) first = '<td rowspan="' + spans[i] + '"><span class="pill ' + (r.kind === '신규 조합' ? 'edge' : 'near') + '">' + esc(r.kind) + '</span><div class="kw">' + esc(r.query || d.kw) + '</div>' + (r.query ? '<div class="src">' + fmtN(r.imp) + '회 노출 · 평균 ' + fmtPos(r.pos) + '</div>' : '<div class="src">' + esc(r.status) + '</div>') + '</td>';
+      return '<tr>' + first + '<td><b>' + esc(/^[a-z0-9 ]+$/.test(r.fmt) ? titleCase(r.fmt) : r.fmt) + '</b><div class="src">' + esc(r.src) + '</div></td><td class="doc"><div><b>제목 A</b>' + esc(d.title) + '</div><div><b>제목 B</b>' + esc(d.alt) + '</div><div><b>소제목</b>' + esc(d.h2) + '</div><div><b>FAQ 질문</b>' + esc(d.faqQ) + '</div><div><b>FAQ 답변 틀</b>' + esc(d.faqA) + '</div></td></tr>';
+    }).join('');
+    return '<div class="rg"><h3>' + esc(g.region) + '<span class="muted small">문구 후보 ' + rows.length + '개</span></h3><div class="tw"><table><thead><tr><th>기반 키워드</th><th>형식 (근거)</th><th>작성 문구</th></tr></thead><tbody>' + body + '</tbody></table></div></div>';
+  }).join('') + (cut ? '<p class="note">고른 지역이 많아 노출이 많은 순서로 ' + DRAFT_MAX_REGIONS + '곳만 보여 드립니다. (나머지 ' + cut + '곳은 지역을 나눠 고르면 볼 수 있습니다.)</p>' : '');
+}
+function draftTable() {
+  const head = ['지역', '구분', '기반 키워드', '노출', '평균 순위', '형식', '형식 근거', '제목 A', '제목 B', '소제목(H2)', 'FAQ 질문', 'FAQ 답변 틀', '이번 달 선택'];
+  const body = [];
+  state.drafts.forEach(g => g.rows.forEach(r => body.push([g.region, r.kind, r.query || r.doc.kw, r.imp == null ? '' : r.imp, r.pos == null ? '' : r.pos.toFixed(1), r.fmt, r.src, r.doc.title, r.doc.alt, r.doc.h2, r.doc.faqQ, r.doc.faqA, ''])));
+  return [head].concat(body);
+}
+
+/* ---------- 복사·내려받기 ---------- */
+const tsvCell = v => String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' ');
+const toTsv = t => t.map(r => r.map(tsvCell).join('\t')).join('\n');
+const toCsv = t => '﻿' + t.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+async function copyText(text, btn) {
+  const old = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = '복사됨'; setTimeout(() => btn.textContent = old, 1500); $('fallback').hidden = true; }
+  catch (e) {
+    const ta = $('fallback'); ta.hidden = false; ta.value = text; ta.focus(); ta.select();
+    try { document.execCommand('copy'); } catch (e2) { }
+    setStatus('자동 복사가 막혀 있어 아래 상자에 내용을 띄웠습니다. 전체 선택 후 Ctrl+C(맥은 ⌘C)로 복사해 구글 시트에 붙여넣으세요.');
+  }
+}
+let dl = null;
+if (window.claude && claude.use) { claude.use('downloads').then(d => { if (d) { dl = d; ['geo-csv', 'kw-csv', 'dr-csv'].forEach(id => $(id).hidden = false); } }).catch(() => { }); }
+async function saveCsv(name, table) {
+  if (!dl) return;
+  try { await dl.save({ filename: name, data: toCsv(table) }); }
+  catch (e) { if (!e || e.code !== 'declined') setStatus('이 화면에서는 파일 저장이 안 됩니다. \'구글 시트용 복사\'를 사용해 주세요.', true); }
+}
+
+/* ---------- 이벤트 ---------- */
+function init() {
+  $('preset').innerHTML = Object.keys(PRESETS).map(k => '<option value="' + k + '">' + esc(PRESETS[k].label) + '</option>').join('');
+  const lp = lsGet(K + 'preset'); if (lp && PRESETS[lp]) $('preset').value = lp;
+  loadPreset(preset());
+  const rerun = () => { saveUi(); run(); };
+  $('preset').addEventListener('change', () => { lsSet(K + 'preset', preset()); loadPreset(preset()); run(); });
+  Object.values(FIELDS).forEach(id => $(id).addEventListener('change', () => { saveSettings(); run(); }));
+  $('btn-reset').addEventListener('click', () => { try { localStorage.removeItem(K + 'set.' + preset()); } catch (e) { } fillSettings(PRESETS[preset()]); run(); });
+  $('file').addEventListener('change', e => { onFiles(e.target.files); e.target.value = ''; });
+  $('btn-sample').addEventListener('click', () => { state.parsed = sampleParsed(); state.isSample = true; setStatus('샘플을 불러왔습니다.'); run(); });
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => onFiles(e.dataTransfer.files));
+
+  /* 지역 드롭다운 */
+  const pop = $('ms-pop');
+  const setOpen = o => { pop.hidden = !o; $('ms-btn').setAttribute('aria-expanded', o); if (o) $('ms-q').focus(); };
+  $('ms-btn').addEventListener('click', () => setOpen(pop.hidden));
+  document.addEventListener('click', e => { if (!pop.hidden && !$('ms').contains(e.target)) setOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { setOpen(false); $('ms-btn').focus(); } });
+  $('ms-q').addEventListener('input', renderMs);
+  $('ms-list').addEventListener('toggle', e => { const g = e.target.dataset && e.target.dataset.g; if (!g || $('ms-q').value) return; if (e.target.open) state.msOpen.add(g); else state.msOpen.delete(g); }, true);
+  $('ms-list').addEventListener('change', e => {
+    const t = e.target, s = new Set(state.sel);
+    if (t.dataset.c) { t.checked ? s.add(t.dataset.c) : s.delete(t.dataset.c); }
+    else if (t.classList.contains('gchk')) REGIONS.filter(r => r.group === t.dataset.g).forEach(r => t.checked ? s.add(r.code) : s.delete(r.code));
+    else return;
+    setSel(s);
+  });
+  pop.querySelector('.ms-top').addEventListener('click', e => {
+    const k = e.target.dataset && e.target.dataset.set; if (!k) return;
+    const g = id => (GROUP_DEFS.find(x => x.id === id) || { codes: [] }).codes;
+    setSel(k === 't6' ? g('t6') : k === 'kr' ? ['KR'] : k === 'apac' ? g('apac').concat(g('jp'), ['SG']) : []);
+  });
+
+  /* 탭 */
+  const tabs = ['kw', 'draft'];
+  tabs.forEach(t => $('t-' + t).addEventListener('click', () => { tabs.forEach(u => { $('t-' + u).setAttribute('aria-selected', u === t); $('p-' + u).hidden = u !== t; }); }));
+
+  /* ① */
+  const setView = v => { state.view = v; $('v-group').setAttribute('aria-pressed', v === 'group'); $('v-flat').setAttribute('aria-pressed', v === 'flat'); renderGeo(); };
+  $('v-group').addEventListener('click', () => setView('group'));
+  $('v-flat').addEventListener('click', () => setView('flat'));
+  $('geo-q').addEventListener('input', renderGeo);
+  $('geo-body').addEventListener('click', e => {
+    const b = e.target.closest('.tg'); if (!b) return;
+    const g = b.dataset.g; state.open.has(g) ? state.open.delete(g) : state.open.add(g); renderGeo();
+  });
+  $('geo-body').addEventListener('change', e => {
+    const t = e.target, s2 = new Set(state.sel);
+    if (t.dataset.c) { t.checked ? s2.add(t.dataset.c) : s2.delete(t.dataset.c); }
+    else if (t.dataset.gsel) { const g = state.agg.groups.find(x => x.id === t.dataset.gsel); if (!g) return; g.members.forEach(m => { if (m.code) t.checked ? s2.add(m.code) : s2.delete(m.code); }); }
+    else return;
+    setSel(s2);
+  });
+  $('geo-toggle').addEventListener('click', () => {
+    const all = state.agg ? state.agg.groups.map(g => g.id) : [];
+    const allOpen = all.length && all.every(id => state.open.has(id));
+    state.open = allOpen ? new Set() : new Set(all);
+    $('geo-toggle').textContent = allOpen ? '모두 펼치기' : '모두 접기'; renderGeo();
+  });
+  $('geo-copy').addEventListener('click', e => copyText(toTsv(geoTable()), e.currentTarget));
+  $('geo-csv').addEventListener('click', () => saveCsv('국가별-노출.csv', geoTable()));
+
+  /* ② ③ */
+  ['k-rank', 'k-min', 'k-top'].forEach(id => $(id).addEventListener('change', () => { saveUi(); renderKw(); }));
+  ['d-year', 'd-n', 'd-new'].forEach(id => $(id).addEventListener('change', () => { saveUi(); renderKw(); }));
+  $('d-lang').addEventListener('change', () => { renderFmt(); saveUi(); renderKw(); });
+  const fmtChanged = () => { const lg = draftLang(); state.fmt[lg] = readFmt(); saveUi(); renderDraft(); };
+  $('fmt-list').addEventListener('change', fmtChanged);
+  $('fmt-allon').addEventListener('click', () => { $('fmt-list').querySelectorAll('input').forEach(i => i.checked = true); fmtChanged(); });
+  $('fmt-alloff').addEventListener('click', () => { $('fmt-list').querySelectorAll('input').forEach(i => i.checked = false); fmtChanged(); });
+  $('kw-copy').addEventListener('click', e => copyText(toTsv(kwTable()), e.currentTarget));
+  $('kw-csv').addEventListener('click', () => saveCsv('확장-키워드.csv', kwTable()));
+  $('dr-copy').addEventListener('click', e => copyText(toTsv(draftTable()), e.currentTarget));
+  $('dr-csv').addEventListener('click', () => saveCsv('작성-문구-후보.csv', draftTable()));
+  $('file-trends').addEventListener('change', async e => {
+    try {
+      const t = parseTrendsText(decodeBuf(await e.target.files[0].arrayBuffer()));
+      if (!t.length) throw new Error('구글 트렌드 CSV에서 표를 찾지 못했습니다. 트렌드 비교 화면 그래프의 다운로드(↓) 파일인지 확인해 주세요.');
+      state.trends = t;
+      $('trendout').innerHTML = '<b>트렌드 평균 관심도(높은 순)</b>: ' + t.map(x => esc(x.term) + ' ' + (x.avg == null ? '-' : x.avg.toFixed(0))).join(' · ') + ' <span class="muted">(0~100, 비교한 표현끼리만 비교 가능)</span>';
+      setStatus('트렌드 ' + t.length + '개 표현을 비교했습니다.');
+    } catch (er) { setStatus(er.message, true); }
+    e.target.value = '';
+  });
+
+  state.parsed = sampleParsed();
+  run();
+}
+init();
+</script>
+</body>
+</html>
